@@ -117,17 +117,22 @@ DELIMITER //
 CREATE PROCEDURE sp_RegisterUser(
     IN p_username VARCHAR(50),
     IN p_password VARCHAR(255),
-    IN p_email VARCHAR(100)
+    IN p_email VARCHAR(100),
+    OUT o_status INT, 
+    OUT o_message VARCHAR(255)
 )
 BEGIN
-    -- Kiểm tra xem email đã tồn tại trong bảng Users chưa
+    -- 1. Kiểm tra sự tồn tại của Email
     IF (SELECT COUNT(*) FROM Users WHERE email = p_email) > 0 THEN
-        -- Nếu tồn tại thì báo lỗi
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Email đã được sử dụng';
+        -- Nếu tồn tại
+        SET o_status = 0;
+        SET o_message = 'Email này đã được sử dụng.';
     ELSE
-        -- Nếu chưa thì tiến hành thêm mới
+        -- 2. Nếu chưa tồn tại thì tiến hành thêm mới
         INSERT INTO Users (username, password, email) 
         VALUES (p_username, p_password, p_email);
+        SET o_status = 1;
+        SET o_message = 'Đăng ký tài khoản thành công!';
     END IF;
 END //
 DELIMITER ;
